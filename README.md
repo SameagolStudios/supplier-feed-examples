@@ -300,3 +300,26 @@ for sku, values in counts.items():
 Expect `000123 [(1, '13'), (3, '99')]`, where the numbers are data records excluding the header. Adding the conflicting row to the sample also stops normalization under `unique-sku`. Hold the delivery for a corrected file or an explicit rule approved by the source owner. Ask whether records are duplicates or distinct stock locations. If they represent separate locations, keep that field in the reviewed key or aggregation plan before enabling an inventory update.
 
 [Download the profile and later delivery](https://sameagolstudios.com/imports/demo).
+
+## Does a blank stock value mean the same thing as zero?
+
+A zero count and a blank cell can lead to different inventory decisions. In the [supplier demo](https://sameagolstudios.com/imports/demo), the reviewed profile converts `available` to an integer and permits zero. A missing count still needs review.
+
+Run this Python 3 example from the extracted sample. It compares two hypothetical values for the same stock record without changing the file.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("fixtures", "later.csv").open(newline="") as source:
+    lamp = next(csv.DictReader(source))
+for stock in ("0", ""):
+    try:
+        print(lamp["product_code"], int(stock))
+    except ValueError:
+        print(lamp["product_code"], "missing count")
+```
+
+Expect `000123 0` and `000123 missing count`. The local import engine accepts the explicit zero with the reviewed profile and blocks the blank value. Ask the supplier what a blank means before treating it as stock. If the value can mean “count pending,” keep that case away from the inventory update until the rule is reviewed.
+
+[Try the sample profile and delivery](https://sameagolstudios.com/imports/demo).
